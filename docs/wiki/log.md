@@ -71,3 +71,7 @@ append-only. 최신 항목이 아래에 온다. 형식: `## [YYYY-MM-DD] <동작
 ## [2026-07-23] create | make dmg 패키징
 - `hdiutil`로 앱 + Applications 심볼릭 링크가 든 UDZO DMG 생성 (`build/VocaBar-<버전>.dmg`, 버전은 project.yml에서 파싱)
 - ad-hoc 서명 한계(다른 Mac에서 quarantine 우회 필요)와 공개 배포 요건(Developer ID + 공증)을 [architecture.md](architecture.md)에 기록
+
+## [2026-07-23] lint | 위키 정합성 점검
+- 사용자 요청으로 전체 점검. 낡은 서술 수정: [index.md](index.md)의 페이지 요약(F1–F6, SPM 빌드, v1.1 위젯 → 현행화), [roadmap.md](roadmap.md) v1 목록(단어만 표시·주기 알림 → 읽기 병기·교체 시 알림으로 갱신), v1.3(아이콘·DMG) 추가
+- product-spec / architecture / data-format / CLAUDE.md는 변경 시점마다 갱신되어 현행과 일치함을 확인
