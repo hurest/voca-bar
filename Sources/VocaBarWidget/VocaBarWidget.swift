@@ -1,5 +1,17 @@
+import AppIntents
 import SwiftUI
 import WidgetKit
+
+/// 위젯의 "다음 단어" 버튼. 요청 파일만 쓰고, 실제 교체는 앱(WidgetCommandListener)이 한다.
+struct NextWordIntent: AppIntent {
+    static let title: LocalizedStringResource = "다음 단어"
+    static let description = IntentDescription("다음 단어로 넘깁니다. VocaBar 앱이 실행 중일 때 동작합니다.")
+
+    func perform() async throws -> some IntentResult {
+        SharedStore.requestNextWord()
+        return .result()
+    }
+}
 
 @main
 struct VocaBarWidgetBundle: WidgetBundle {
@@ -81,9 +93,9 @@ struct CurrentWordView: View {
         }
     }
 
-    /// medium: 뜻과 예문까지 표시
+    /// medium: 뜻과 예문까지 표시 + 다음 단어 버튼
     private func mediumView(_ word: Word) -> some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 12) {
             VStack(spacing: 4) {
                 if let reading = word.reading, !reading.isEmpty {
                     Text(reading)
@@ -108,6 +120,13 @@ struct CurrentWordView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button(intent: NextWordIntent()) {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+            }
+            .buttonStyle(.bordered)
+            .clipShape(Circle())
         }
     }
 }

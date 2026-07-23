@@ -4,6 +4,7 @@ import SwiftUI
 struct VocaBarApp: App {
     @StateObject private var rotation = RotationController()
     @StateObject private var notifications = NotificationScheduler()
+    @StateObject private var widgetCommands = WidgetCommandListener()
     @AppStorage(SettingsKey.showReadingInMenuBar) private var showReadingInMenuBar = true
 
     var body: some Scene {
@@ -13,7 +14,10 @@ struct VocaBarApp: App {
                 .environmentObject(notifications)
         } label: {
             menuBarLabel
-                .task { notifications.start(rotation: rotation) }
+                .task {
+                    notifications.start(rotation: rotation)
+                    widgetCommands.start(rotation: rotation)
+                }
         }
         .menuBarExtraStyle(.window)
     }

@@ -57,3 +57,9 @@ append-only. 최신 항목이 아래에 온다. 형식: `## [YYYY-MM-DD] <동작
 - "알림 센터에 누적" 토글(기본 켬): 끄면 이전 알림을 지우고 고정 identifier로 교체 → 최신 단어 하나만 유지
 - 배너 자동 사라짐 vs 계속 표시는 앱이 제어 불가(macOS 알림 스타일) → 설정에 시스템 설정 딥링크 버튼 추가 (`x-apple.systempreferences:com.apple.preference.notifications?id=dev.mark.vocabar`)
 - 추가: 설정 화면이 `getNotificationSettings().alertStyle`을 읽어 현재 스타일(배너/지속)을 표시, 배너면 주황색 안내. 사용자가 시스템 설정에서 '지속'으로 변경해 해결 확인
+
+## [2026-07-23] create | 위젯(medium) 다음 단어 버튼
+- App Intents 버튼(`NextWordIntent`) → `next-request.txt` atomic write → 앱의 `WidgetCommandListener`(DispatchSource 디렉토리 감시)가 감지해 `rotation.next()` 실행
+- 위젯 엔타이틀먼트를 read-only → read-write로 확대 (요청 파일 쓰기 때문)
+- 교훈: 디렉토리 감시는 엔트리 변경만 잡음 — in-place 파일 수정은 이벤트가 안 남. 요청 파일은 반드시 atomic write로 쓸 것 (시뮬레이션 시 `echo >`로는 재현 안 됨)
+- 검증: atomic write 시뮬레이션으로 즉시 단어 전환 확인

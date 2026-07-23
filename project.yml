@@ -53,8 +53,9 @@ targets:
       path: Generated/VocaBarWidget.entitlements
       properties:
         com.apple.security.app-sandbox: true
-        # ad-hoc 서명으로는 App Group 승인이 안 되므로, 공유 파일 경로만 읽기 예외로 연다
-        com.apple.security.temporary-exception.files.home-relative-path.read-only:
+        # ad-hoc 서명으로는 App Group 승인이 안 되므로, 공유 파일 경로만 예외로 연다.
+        # read-write인 이유: 위젯의 "다음 단어" 버튼이 요청 파일(next-request.txt)을 쓴다
+        com.apple.security.temporary-exception.files.home-relative-path.read-write:
           - /Library/Application Support/VocaBar/
     settings:
       base:

@@ -12,8 +12,17 @@ enum SharedStore {
         return URL(fileURLWithPath: home ?? NSHomeDirectory())
     }
 
+    static var sharedDirectory: URL {
+        realHomeDirectory.appendingPathComponent("Library/Application Support/VocaBar")
+    }
+
     static var currentWordURL: URL {
-        realHomeDirectory.appendingPathComponent("Library/Application Support/VocaBar/current-word.json")
+        sharedDirectory.appendingPathComponent("current-word.json")
+    }
+
+    /// 위젯 → 앱 방향의 "다음 단어" 요청 파일. 위젯이 새 UUID를 쓰면 앱이 감지해 처리한다.
+    static var nextRequestURL: URL {
+        sharedDirectory.appendingPathComponent("next-request.txt")
     }
 
     static func saveCurrentWord(_ word: Word?) {
@@ -32,5 +41,14 @@ enum SharedStore {
     static func loadCurrentWord() -> Word? {
         guard let data = try? Data(contentsOf: currentWordURL) else { return nil }
         return try? JSONDecoder().decode(Word.self, from: data)
+    }
+
+    /// 위젯에서 호출: 앱에 다음 단어로 넘기라고 요청한다.
+    static func requestNextWord() {
+        try? UUID().uuidString.write(to: nextRequestURL, atomically: true, encoding: .utf8)
+    }
+
+    static func readNextRequest() -> String? {
+        try? String(contentsOf: nextRequestURL, encoding: .utf8)
     }
 }
