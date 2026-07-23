@@ -6,11 +6,13 @@ import WidgetKit
 enum SettingsKey {
     static let rotationMinutes = "rotationMinutes"
     static let notificationsEnabled = "notificationsEnabled"
-    static let notificationMinutes = "notificationMinutes"
+    static let stackNotifications = "stackNotifications"
+    static let showReadingInMenuBar = "showReadingInMenuBar"
+    static let disabledPacks = "disabledPacks"
+    static let didSeedBundledPacks = "didSeedBundledPacks"
     static let lastIndex = "lastIndex"
 
     static let defaultRotationMinutes = 10
-    static let defaultNotificationMinutes = 60
 }
 
 /// 앱의 중심 상태. 현재 단어와 로테이션 타이머를 관리한다 (architecture.md 참고).
@@ -25,6 +27,9 @@ final class RotationController: ObservableObject {
     var currentWord: Word? {
         words.indices.contains(index) ? words[index] : nil
     }
+
+    /// 타이머에 의한 자동 교체 직후 호출된다 (수동 next/prev는 제외 — 알림 연동용)
+    var onAutoAdvance: ((Word) -> Void)?
 
     private var timer: Timer?
     private let defaults = UserDefaults.standard
@@ -73,7 +78,13 @@ final class RotationController: ObservableObject {
         let stored = defaults.integer(forKey: SettingsKey.rotationMinutes)
         let minutes = stored > 0 ? stored : SettingsKey.defaultRotationMinutes
         timer = Timer.scheduledTimer(withTimeInterval: TimeInterval(minutes * 60), repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.next() }
+            Task { @MainActor in
+                guard let self else { return }
+                self.next()
+                if let word = self.currentWord {
+                    self.onAutoAdvance?(word)
+                }
+            }
         }
     }
 }

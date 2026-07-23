@@ -24,21 +24,24 @@ Sources/
 │   ├── Services/
 │   │   ├── WordStore.swift   # 데이터 디렉토리에서 JSON 로드, 샘플 시딩
 │   │   ├── RotationController.swift  # 현재 단어 상태 + 로테이션 타이머
-│   │   └── NotificationScheduler.swift # 알림 권한 요청 + 주기 알림
+│   │   ├── NotificationScheduler.swift # 알림 권한 요청 + 주기 알림
+│   │   └── WordPackImporter.swift    # 파일/URL 단어팩 가져오기 (검증 + 저장)
 │   └── Views/
-│       ├── WordPopoverView.swift # 팝오버: 단어 상세 + 컨트롤
-│       └── SettingsView.swift    # 설정 화면
+│       ├── WordPopoverView.swift # 팝오버: 단어 상세 + 컨트롤 (word/settings/importer 화면 전환)
+│       ├── SettingsView.swift    # 설정 화면
+│       └── ImportView.swift      # 단어팩 가져오기 화면
 └── VocaBarWidget/            # 위젯 타겟
     └── VocaBarWidget.swift   # TimelineProvider + small/medium 뷰
-Resources/words-ja-sample.json # 번들 샘플 단어장 (앱 타겟)
+Resources/*.json               # 번들 단어팩 (기초 샘플·숫자·날짜·시간, 앱 타겟)
 ```
 
 ### 책임 분리
 
-- **WordStore**: `~/Library/Application Support/VocaBar/words/` 의 `*.json` 을 모두 읽어 하나의 단어 리스트로 합친다. 비어 있으면 번들 샘플을 복사한다. 파싱 실패한 파일은 건너뛴다.
+- **WordStore**: `~/Library/Application Support/VocaBar/words/` 의 `*.json` 을 읽어 단어 리스트를 만든다. 팩(=파일) 단위로 비활성/삭제를 지원한다 — 비활성 목록은 UserDefaults(`disabledPacks`), 삭제는 파일 제거. 최초 1회만 번들 팩을 시딩한다 (`didSeedBundledPacks` 플래그 — 삭제한 팩이 되살아나지 않도록 빈 폴더 기준이 아님). 파싱 실패한 파일은 건너뛴다.
 - **RotationController**: 앱의 중심 상태. `currentWord`, `isPaused` 를 publish 하고 로테이션 타이머를 관리한다. 단어가 바뀔 때마다 `SharedStore`에 기록하고 `WidgetCenter.reloadAllTimelines()`를 호출한다.
-- **NotificationScheduler**: 권한 요청 후, 설정 간격의 in-process 타이머로 현재 단어 알림을 발송한다.
+- **NotificationScheduler**: 권한 요청 후, RotationController의 `onAutoAdvance` 콜백에 연동해 자동 교체 시 새 단어 알림을 발송한다 (별도 타이머 없음).
 - **SharedStore**: `~/Library/Application Support/VocaBar/current-word.json`. 앱이 쓰고 위젯이 읽는다. 샌드박스 안에서는 `NSHomeDirectory()`가 컨테이너 홈을 반환하므로 `getpwuid`로 실제 홈을 조회한다.
+- **WordPackImporter**: 파일 패널 또는 URL 다운로드로 받은 JSON을 `WordFile`로 검증한 뒤 데이터 디렉토리에 **새 파일로만** 저장한다 (이름 충돌 시 접미사). 기존 파일을 수정하지 않는 읽기 전용 원칙은 유지된다. 파일 패널이 뜨면 팝오버가 닫히므로 파일 가져오기 결과는 NSAlert로 알린다.
 
 ### 상태 흐름
 
@@ -90,5 +93,5 @@ pluginkit -m | grep vocabar   # dev.mark.vocabar.widget(…) 이 보여야 함
 | XcodeGen (SPM+Makefile에서 전환) | WidgetKit `.appex` 임베딩·엔타이틀먼트가 필요해짐. `.xcodeproj`를 커밋하지 않아 리포는 계속 가벼움 |
 | 공유 파일 + 샌드박스 읽기 예외 (`current-word.json`) | 위젯은 샌드박스라 앱 파일을 직접 못 읽고, App Group은 ad-hoc 서명에서 동작하지 않음 (위 "서명" 참고) |
 | 위젯 타임라인 `.never` + 앱이 reload 트리거 | 로테이션의 단일 소유자는 앱(RotationController). 위젯이 따로 돌면 메뉴바와 어긋남 |
-| in-process 알림 타이머 | v1 단순화. 앱이 항상 떠 있는 메뉴바 앱이므로 충분. 절전 복귀 시 오차는 허용 |
+| 알림을 로테이션 이벤트에 연동 (별도 타이머 없음) | "새 단어로 바뀌었다"는 알림이 상기 목적에 가장 자연스럽고, 주기 설정이 하나로 줄어듦. 수동 next/prev는 알림 제외 |
 | 데이터는 읽기 전용 (앱이 파일을 수정하지 않음) | 사용자가 단어 파일의 단일 소유자. 동기화/충돌 문제 없음 |

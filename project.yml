@@ -16,13 +16,13 @@ targets:
     sources:
       - Sources/VocaBar
       - Sources/Shared
-      - path: Resources/words-ja-sample.json
+      - path: Resources
         buildPhase: resources
     info:
       path: Generated/VocaBar-Info.plist
       properties:
         CFBundleDisplayName: VocaBar
-        CFBundleShortVersionString: "0.2.0"
+        CFBundleShortVersionString: "0.3.0"
         CFBundleVersion: "1"
         LSUIElement: true
         LSMinimumSystemVersion: "14.0"
@@ -45,7 +45,7 @@ targets:
       path: Generated/VocaBarWidget-Info.plist
       properties:
         CFBundleDisplayName: VocaBar Widget
-        CFBundleShortVersionString: "0.2.0"
+        CFBundleShortVersionString: "0.3.0"
         CFBundleVersion: "1"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

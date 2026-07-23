@@ -1,35 +1,24 @@
 import Foundation
 import UserNotifications
 
-/// 설정된 간격으로 현재 단어를 macOS 알림으로 발송한다.
-/// in-process 타이머 방식(v1) — 앱이 떠 있는 동안만 동작한다 (architecture.md 참고).
+/// 단어가 자동 교체될 때 새 단어를 macOS 알림으로 발송한다.
+/// 별도 타이머 없이 RotationController의 onAutoAdvance에 연동된다 (product-spec F4).
 @MainActor
 final class NotificationScheduler: ObservableObject {
-    private var timer: Timer?
-    private weak var rotation: RotationController?
     private let defaults = UserDefaults.standard
+    private var started = false
 
     func start(rotation: RotationController) {
-        guard self.rotation == nil else { return }
-        self.rotation = rotation
+        guard !started else { return }
+        started = true
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
-        restartTimer()
-    }
-
-    func restartTimer() {
-        timer?.invalidate()
-        timer = nil
-        guard defaults.object(forKey: SettingsKey.notificationsEnabled) as? Bool ?? true else { return }
-
-        let stored = defaults.integer(forKey: SettingsKey.notificationMinutes)
-        let minutes = stored > 0 ? stored : SettingsKey.defaultNotificationMinutes
-        timer = Timer.scheduledTimer(withTimeInterval: TimeInterval(minutes * 60), repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.deliverCurrentWord() }
+        rotation.onAutoAdvance = { [weak self] word in
+            self?.deliver(word)
         }
     }
 
-    private func deliverCurrentWord() {
-        guard let word = rotation?.currentWord else { return }
+    private func deliver(_ word: Word) {
+        guard defaults.object(forKey: SettingsKey.notificationsEnabled) as? Bool ?? true else { return }
         let content = UNMutableNotificationContent()
         content.title = word.term
         if let reading = word.reading, !reading.isEmpty {
@@ -37,7 +26,18 @@ final class NotificationScheduler: ObservableObject {
         } else {
             content.body = word.meaning
         }
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
-        UNUserNotificationCenter.current().add(request)
+
+        // 누적: 매번 새 identifier → 알림 센터에 쌓임
+        // 최신만: 이전 알림을 지우고 고정 identifier로 교체
+        let center = UNUserNotificationCenter.current()
+        let stack = defaults.object(forKey: SettingsKey.stackNotifications) as? Bool ?? true
+        let identifier: String
+        if stack {
+            identifier = UUID().uuidString
+        } else {
+            center.removeAllDeliveredNotifications()
+            identifier = "current-word"
+        }
+        center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
     }
 }

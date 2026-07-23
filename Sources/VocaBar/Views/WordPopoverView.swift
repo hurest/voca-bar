@@ -2,17 +2,26 @@ import AppKit
 import SwiftUI
 
 struct WordPopoverView: View {
+    private enum Screen {
+        case word, settings, importer
+    }
+
     @EnvironmentObject private var rotation: RotationController
-    @State private var showSettings = false
+    @State private var screen: Screen = .word
 
     var body: some View {
         Group {
-            if showSettings {
-                SettingsView(onBack: { showSettings = false })
-            } else if let word = rotation.currentWord {
-                wordDetail(word)
-            } else {
-                emptyState
+            switch screen {
+            case .settings:
+                SettingsView(onBack: { screen = .word })
+            case .importer:
+                ImportView(onBack: { screen = .word })
+            case .word:
+                if let word = rotation.currentWord {
+                    wordDetail(word)
+                } else {
+                    emptyState
+                }
             }
         }
         .padding(16)
@@ -93,8 +102,10 @@ struct WordPopoverView: View {
                 .help("단어 파일을 다시 읽습니다")
             Button("폴더", action: openDataFolder)
                 .help("단어 데이터 폴더를 엽니다")
+            Button("가져오기") { screen = .importer }
+                .help("JSON 파일이나 URL로 단어팩을 추가합니다")
             Spacer()
-            Button("설정") { showSettings = true }
+            Button("설정") { screen = .settings }
             Button("종료") { NSApplication.shared.terminate(nil) }
         }
         .buttonStyle(.borderless)

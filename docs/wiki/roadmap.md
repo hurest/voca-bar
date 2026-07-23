@@ -16,6 +16,10 @@
 
 빌드: XcodeGen + xcodebuild + ad-hoc 서명 ([architecture.md](architecture.md) 참고)
 
+## v1.2 — 단어팩 가져오기 (완료)
+
+- F8: 파일 선택 또는 URL 다운로드로 외부 단어팩(JSON) 추가, 검증 후 데이터 폴더에 저장
+
 ## v2 — 학습 심화
 
 - SRS(간격 반복): 알아요/몰라요 피드백, 학습 이력은 단어 파일과 분리 저장 ([data-format.md](data-format.md)의 읽기 전용 원칙 유지)
