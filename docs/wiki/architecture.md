@@ -33,6 +33,8 @@ Sources/
 └── VocaBarWidget/            # 위젯 타겟
     └── VocaBarWidget.swift   # TimelineProvider + small/medium 뷰
 Resources/*.json               # 번들 단어팩 (기초 샘플·숫자·날짜·시간, 앱 타겟)
+Resources/AppIcon.icns         # 앱 아이콘 (Info.plist CFBundleIconFile)
+Assets/app-icon-source.png     # 아이콘 원본 1024px (재생성용)
 ```
 
 ### 책임 분리
@@ -63,8 +65,16 @@ WordStore.load() ──▶ RotationController(words)
 make build     # xcodegen generate + xcodebuild + ad-hoc 서명
 make run       # build 후 로컬 build/VocaBar.app 실행 (위젯 등록 안 됨)
 make install   # /Applications에 설치 후 실행 — 위젯 갤러리에 노출됨
+make dmg       # build/VocaBar-<버전>.dmg 생성 (앱 + Applications 링크, UDZO)
 make clean
 ```
+
+### 배포 (DMG)
+
+`make dmg`는 개인 배포/백업용이다. **ad-hoc 서명이므로 다른 Mac에서 내려받으면
+Gatekeeper가 실행을 막는다** — 받는 쪽에서 `xattr -d com.apple.quarantine /Applications/VocaBar.app`
+또는 우클릭 → 열기로 우회해야 한다. 공개 배포하려면 Apple Developer ID 서명 + 공증(notarization)이
+필요하다 (이때 App Group 복귀도 함께 — 아래 "서명" 참고).
 
 ### 서명 (개발자 계정 없이)
 
@@ -85,6 +95,10 @@ macOS는 **/Applications 안에 있는 앱**의 WidgetKit 확장만 위젯 갤�
 ```bash
 pluginkit -m | grep vocabar   # dev.mark.vocabar.widget(…) 이 보여야 함
 ```
+
+### 앱 아이콘 재생성
+
+원본(`Assets/app-icon-source.png`, 1024px)을 바꾸면: ① CoreGraphics 스크립트로 Apple 아이콘 그리드(1024 캔버스, 824px 둥근 사각형 r≈185, 투명 여백)로 정규화 → ② `sips`로 10개 사이즈 리사이즈 → ③ `iconutil -c icns`로 `Resources/AppIcon.icns` 생성. (일회성 작업이라 Makefile에는 없음 — [log.md](log.md) 2026-07-23 항목 참고)
 
 ## 주요 기술 결정과 이유
 

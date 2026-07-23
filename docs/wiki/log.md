@@ -63,3 +63,11 @@ append-only. 최신 항목이 아래에 온다. 형식: `## [YYYY-MM-DD] <동작
 - 위젯 엔타이틀먼트를 read-only → read-write로 확대 (요청 파일 쓰기 때문)
 - 교훈: 디렉토리 감시는 엔트리 변경만 잡음 — in-place 파일 수정은 이벤트가 안 남. 요청 파일은 반드시 atomic write로 쓸 것 (시뮬레이션 시 `echo >`로는 재현 안 됨)
 - 검증: atomic write 시뮬레이션으로 즉시 단어 전환 확인
+
+## [2026-07-23] create | 앱 아이콘 적용
+- 사용자 제공 1024px 이미지를 `Assets/app-icon-source.png`로 보관, Apple 아이콘 그리드(824px 본체 + 투명 여백)로 정규화 후 `Resources/AppIcon.icns` 생성
+- Info.plist `CFBundleIconFile: AppIcon` (project.yml), lsregister로 재등록
+
+## [2026-07-23] create | make dmg 패키징
+- `hdiutil`로 앱 + Applications 심볼릭 링크가 든 UDZO DMG 생성 (`build/VocaBar-<버전>.dmg`, 버전은 project.yml에서 파싱)
+- ad-hoc 서명 한계(다른 Mac에서 quarantine 우회 필요)와 공개 배포 요건(Developer ID + 공증)을 [architecture.md](architecture.md)에 기록

@@ -9,6 +9,7 @@ macOS 메뉴바에 외국어 단어(v1: 일본어)를 표시하고 주기적 알
 make build     # xcodegen generate + xcodebuild + ad-hoc 서명
 make run       # build 후 로컬 build/VocaBar.app 실행 (위젯 등록 안 됨)
 make install   # /Applications에 설치 후 실행 — 위젯 확인은 이걸로
+make dmg       # 배포용 DMG 생성 (build/VocaBar-<버전>.dmg)
 make clean
 ```
 
